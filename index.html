@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FCM Test</title>
+</head>
+<body style="background:black;color:white;text-align:center;margin-top:100px">
+
+<h2>Firebase Messaging Test</h2>
+
+<button onclick="testNotification()">Test Notification</button>
+
+<p id="msg"></p>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getMessaging, getToken, onMessage } 
+from "https://www.gstatic.com/firebasejs/12.11.0/firebase-messaging.js";
+
+// ✅ YOUR CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyAFP57-rvdlSMoTqEKtb8iB7WKdeQD0ElM",
+  authDomain: "yoooo-a2adb.firebaseapp.com",
+  projectId: "yoooo-a2adb",
+  storageBucket: "yoooo-a2adb.firebasestorage.app",
+  messagingSenderId: "649222863466",
+  appId: "1:649222863466:web:b49bbc7bf885ee37b02813"
+};
+
+const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
+
+// 🔔 TEST FUNCTION
+window.testNotification = async () => {
+  try {
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      document.getElementById("msg").innerText = "❌ Permission denied";
+      return;
+    }
+
+    // ✅ Register Service Worker (IMPORTANT)
+    const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+
+    // ✅ Get Token
+    const token = await getToken(messaging, {
+      vapidKey: "BIyr3vO5b-6_o0kBjAQbAxKO_pRLzN0yGIqwNoWlUb82cAfXedLG7JVOrzsIKu1ue15WbN2SQk9m2wkFQ6DoBWE",
+      serviceWorkerRegistration: registration
+    });
+
+    console.log("🔥 YOUR TOKEN:", token);
+
+    document.getElementById("msg").innerText =
+      "✅ Working! Token generated. Check console.";
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("msg").innerText =
+      "❌ Error: " + err.message;
+  }
+};
+
+// 📩 Foreground message test
+onMessage(messaging, (payload) => {
+  alert("📩 " + payload.notification.title);
+});
+</script>
+
+</body>
+</html>
